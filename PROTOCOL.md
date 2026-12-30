@@ -1,9 +1,10 @@
 # The Huidu C10 protocol
 
 This document describes the network protocol used by HDPlayer to talk to a
-Huidu C10 LED controller (tested against firmware 5.3.31.0, FPGA 6.23.2.0,
-192x96). The client in `server/sign/` implements this protocol, and
-`server/sign/simulator.js` emulates the controller side for offline testing.
+Huidu C10 LED controller, based on Wireshark captures against firmware
+5.3.31.0 (FPGA 6.23.2.0, 192x96). The client in `server/sign/` implements
+this protocol and has been tested against `server/sign/simulator.js` and the
+captured traffic; it has not yet been tested against a physical controller.
 
 ## Addresses and ports
 
@@ -199,10 +200,13 @@ build or transmit them, and no code in SignApp constructs `SetSetting` XML.
 
 ## Known gaps
 
-- `0015` (delete list) with zero entries has not been tested against real
-  hardware (in practice the previous `.boo` always has a different MD5).
+- Direct upload from SignApp has not yet been run against a physical C10
+  controller; testing so far is against `server/sign/simulator.js` and the
+  Wireshark captures.
+- `0015` (delete list) with zero entries did not appear in the HDPlayer
+  capture (in practice the previous `.boo` always has a different MD5).
 - Cross-midnight hour ranges work in SignApp's local preview; whether the C10
-  firmware treats `from > to` the same way has not been verified on hardware.
+  firmware treats `from > to` the same way was not observed in the capture.
 - Converting a newly uploaded animated GIF into HDPlayer's exact `Photo`
   format (fixed-size quantized GIF87a with per-frame tables) is not
   implemented; newly uploaded GIFs are sent as static first frames directly,

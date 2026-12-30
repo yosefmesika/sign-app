@@ -14,9 +14,13 @@ cable to the controller, without opening HDPlayer. It can also read the
 controller's screen size, firmware version and clock, and sync the clock to
 the PC's local time.
 
-The wire protocol in `server/sign/` is documented in `PROTOCOL.md`. The app
-never writes hardware settings (`SetSetting` / `BoxHwConfig`) or firmware;
-hardware parameter writes are blocked in code and checked by tests.
+The wire protocol in `server/sign/` is based on Wireshark captures of HDPlayer
+talking to a C10 controller (firmware 5.3.31.0) and is documented in
+`PROTOCOL.md`. Direct upload has been tested against the built-in simulator
+(`server/sign/simulator.js`) and the captured traffic, and has not yet been
+run against a physical sign. Hardware setting writes
+(`SetSetting` / `BoxHwConfig`) and firmware updates are blocked in code and
+checked by tests.
 
 Exporting a `.boo` file for HDPlayer stays available as a fallback, for
 example when updating a sign through a USB stick.
