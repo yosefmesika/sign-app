@@ -1,0 +1,23 @@
+{
+  "name": "SignApp - עורך שלט לד",
+  "short_name": "SignApp",
+  "description": "עריכה ושליחה של תוכניות לשלט לד (Huidu C10)",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f4f2",
+  "theme_color": "#f5f4f2",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
