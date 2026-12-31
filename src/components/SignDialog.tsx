@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AlertCircle, AlertTriangle, CheckCircle2, Clock, Loader2, Search, Send } from 'lucide-react'
 import { useProject } from '@/store/useProject'
 import { useSign } from '@/store/useSign'
-import { useT } from '@/i18n'
+import { ltr, useT } from '@/i18n'
 import { api } from '@/lib/api'
 import { loadImage, renderPng } from '@/lib/render'
 import { hasRules, isExpired } from '@/lib/schedule'
@@ -25,7 +25,9 @@ const nowText = () => {
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-const kb = (n: number) => `${Math.max(1, Math.round(n / 1024))} KB`
+const kb = (n: number) => ltr(`${Math.max(1, Math.round(n / 1024))} KB`)
+
+const sizeText = (s?: { width: number; height: number } | null) => (s ? ltr(`${s.width}×${s.height}`) : '?')
 
 /** Scenes the browser can draw for the sign. */
 const drawable = (s: Scene) => s.content.kind === 'text' || s.content.kind === 'image'
@@ -201,18 +203,18 @@ export function SignDialog({ mode, onClose }: { mode: SignMode | null; onClose: 
             {info && (
               <Notice tone="ok">
                 <div className="font-semibold">{t('sign.check_ok')}</div>
-                <div>{t('sign.i_size', { w: info.screen?.width ?? '?', h: info.screen?.height ?? '?' })}</div>
+                <div>{t('sign.i_size', { size: sizeText(info.screen) })}</div>
                 <div>{t('sign.i_firmware', { v: info.firmware ?? '?' })}</div>
                 <div>{t('sign.i_time', { sign: showTime(info.clock?.time), pc: nowText() })}</div>
-                {info.id && <div dir="ltr" className="text-end text-xs opacity-70">{info.id} · {info.address}</div>}
+                {info.id && <div dir="ltr" className="text-end text-xs">{info.id} · {info.address}</div>}
               </Notice>
             )}
             {sizeWrong && (
               <Notice tone="warn">
-                {t('sign.size_wrong', { w: info!.screen!.width, h: info!.screen!.height, pw: project.width, ph: project.height })}
+                {t('sign.size_wrong', { size: sizeText(info?.screen), project: sizeText(project) })}
               </Notice>
             )}
-            {info && <p className="text-slate-500">{t('sign.check_next')}</p>}
+            {info && <p className="text-slate-500 dark:text-slate-400">{t('sign.check_next')}</p>}
           </>
         )}
 
@@ -237,7 +239,7 @@ export function SignDialog({ mode, onClose }: { mode: SignMode | null; onClose: 
               </p>
             )}
             {preparing && !working && (
-              <div className="flex items-center gap-2 text-slate-500">
+              <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 {t('sign.preparing')}
               </div>

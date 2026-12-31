@@ -48,9 +48,9 @@ export function ImageEditor({ sceneId, content }: { sceneId: string; content: Im
 
   return (
     <Card className="p-4 sm:p-5">
-      <h3 className="mb-4 font-display text-base font-bold text-slate-900 dark:text-white">
+      <h2 className="mb-4 font-display text-base font-bold text-slate-900 dark:text-white">
         {t('image.title')}
-      </h3>
+      </h2>
       <div className="flex flex-wrap items-center gap-3">
         <input
           ref={input}
@@ -66,7 +66,7 @@ export function ImageEditor({ sceneId, content }: { sceneId: string; content: Im
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
           {t('image.choose')}
         </Button>
-        <span dir="auto" className="min-w-0 flex-1 truncate text-sm text-slate-500">{shown}</span>
+        <span dir="auto" className="min-w-0 flex-1 truncate text-sm text-slate-500 dark:text-slate-400">{shown}</span>
       </div>
       <Group label={t('image.fit')} className="mt-5">
         <Segmented<Fit>

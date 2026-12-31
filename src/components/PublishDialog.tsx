@@ -83,7 +83,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
               <span>{t('publish.done', { n: result.scenes ?? 0 })}</span>
             </div>
             <div>
-              <div className="mb-1 text-xs font-semibold text-slate-500">{t('publish.path')}</div>
+              <div className="mb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{t('publish.path')}</div>
               <div className="flex items-center gap-2">
                 <code dir="ltr" className="min-w-0 flex-1 truncate rounded-lg bg-slate-100 px-2.5 py-1.5 text-left text-xs dark:bg-slate-800">
                   {result.path}
@@ -112,10 +112,10 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
             <Field label={t('publish.file')}>
               <div className="flex items-center gap-2" dir="ltr">
                 <Input value={fileName} onChange={(e) => setFileName(e.target.value)} className="text-left" />
-                <span className="text-sm text-slate-400">.boo</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">.boo</span>
               </div>
             </Field>
-            <p className="text-xs leading-relaxed text-slate-500">
+            <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               {info?.dir ? t('publish.dest', { dir: `${info.dir}\\work` }) : t('publish.dest_none')}
             </p>
             <p className="text-sm text-slate-700 dark:text-slate-200">

@@ -31,7 +31,7 @@ export function SceneEditor({ scene }: { scene: Scene }) {
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span>{project.width}×{project.height} · {t(`kind.${c.kind}`)}</span>
+            <span><bdi dir="ltr">{project.width}×{project.height}</bdi> · {t(`kind.${c.kind}`)}</span>
             {active && (
               <Badge className="bg-emerald-50 px-2 py-0.5 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30">
                 {t('list.now')}
@@ -74,7 +74,7 @@ export function SceneEditor({ scene }: { scene: Scene }) {
           </span>
           <button
             onClick={() => patchScene(scene.id, { useOriginal: false })}
-            className="text-xs font-semibold underline underline-offset-2"
+            className="py-1 text-xs font-semibold underline underline-offset-2"
           >
             {t('scene.original_drop')}
           </button>

@@ -5,7 +5,7 @@ import type { Align, TextContent, VAlign } from '@/lib/types'
 import { useProject } from '@/store/useProject'
 import { useT } from '@/i18n'
 import { FONTS } from '@/lib/fonts'
-import { Button, Card, Input, Select } from './ui'
+import { Button, Card, Field, Input, Select } from './ui'
 import { ColorPicker, Group, Segmented, Switch } from './inputs'
 
 export function TextEditor({ sceneId, content }: { sceneId: string; content: TextContent }) {
@@ -22,18 +22,19 @@ export function TextEditor({ sceneId, content }: { sceneId: string; content: Tex
 
   return (
     <Card className="p-4 sm:p-5">
-      <h3 className="mb-4 font-display text-base font-bold text-slate-900 dark:text-white">
+      <h2 className="mb-4 font-display text-base font-bold text-slate-900 dark:text-white">
         {t('text.title')}
-      </h3>
+      </h2>
 
       <div className="space-y-3">
         {content.lines.map((line, i) => (
-          <div key={line.id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+          <div key={line.id} role="group" aria-label={t('text.line_n', { i: i + 1 })} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
             <div className="flex gap-2">
               <Input
                 dir="rtl"
                 value={line.text}
                 placeholder={t('text.line_placeholder')}
+                aria-label={t('text.line_placeholder')}
                 onChange={(e) => updateLine(sceneId, line.id, { text: e.target.value })}
                 className="min-w-0 flex-1"
               />
@@ -41,6 +42,7 @@ export function TextEditor({ sceneId, content }: { sceneId: string; content: Tex
                 dir="ltr"
                 value={line.value}
                 placeholder={t('text.value_placeholder')}
+                aria-label={t('text.value_placeholder')}
                 title={t('text.value_hint')}
                 onChange={(e) => updateLine(sceneId, line.id, { value: e.target.value })}
                 className="w-20 text-center sm:w-28"
@@ -50,7 +52,7 @@ export function TextEditor({ sceneId, content }: { sceneId: string; content: Tex
             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
               <ColorPicker
                 value={line.color}
-                title={t('text.color')}
+                label={t('text.color')}
                 onChange={(color) => updateLine(sceneId, line.id, { color })}
               />
               {line.value.trim() && (
@@ -58,6 +60,7 @@ export function TextEditor({ sceneId, content }: { sceneId: string; content: Tex
                   <span className="text-xs text-slate-500 dark:text-slate-400">{t('text.value_color')}</span>
                   <ColorPicker
                     value={line.valueColor}
+                    label={t('text.value_color')}
                     onChange={(valueColor) => updateLine(sceneId, line.id, { valueColor })}
                   />
                 </div>
@@ -119,11 +122,11 @@ export function TextEditor({ sceneId, content }: { sceneId: string; content: Tex
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8"
-                  disabled={i === 0}
+                  className="h-8 w-8 aria-disabled:opacity-50"
+                  aria-disabled={i === 0}
                   title={t('common.up')}
                   aria-label={t('common.up')}
-                  onClick={() => moveLine(sceneId, line.id, -1)}
+                  onClick={() => i > 0 && moveLine(sceneId, line.id, -1)}
                 >
                   <ArrowUp className="h-4 w-4" aria-hidden="true" />
                 </Button>
@@ -131,11 +134,11 @@ export function TextEditor({ sceneId, content }: { sceneId: string; content: Tex
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8"
-                  disabled={i === content.lines.length - 1}
+                  className="h-8 w-8 aria-disabled:opacity-50"
+                  aria-disabled={i === content.lines.length - 1}
                   title={t('common.down')}
                   aria-label={t('common.down')}
-                  onClick={() => moveLine(sceneId, line.id, 1)}
+                  onClick={() => i < content.lines.length - 1 && moveLine(sceneId, line.id, 1)}
                 >
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
                 </Button>
@@ -162,7 +165,7 @@ export function TextEditor({ sceneId, content }: { sceneId: string; content: Tex
       </div>
 
       <div className="mt-6 grid gap-5 border-t border-slate-100 pt-5 sm:grid-cols-2 dark:border-slate-800">
-        <Group label={t('text.font')}>
+        <Field label={t('text.font')}>
           <Select value={content.font} onChange={(e) => patchContent(sceneId, { font: e.target.value })}>
             {fonts.map((f) => (
               <option key={f.id} value={f.id}>
@@ -170,7 +173,7 @@ export function TextEditor({ sceneId, content }: { sceneId: string; content: Tex
               </option>
             ))}
           </Select>
-        </Group>
+        </Field>
         <Group label={t('text.bg')}>
           <ColorPicker value={content.bg} onChange={(bg) => patchContent(sceneId, { bg })} />
         </Group>
@@ -185,7 +188,7 @@ export function TextEditor({ sceneId, content }: { sceneId: string; content: Tex
             ]}
           />
         </Group>
-        <Group label={t('text.gap')}>
+        <Field label={t('text.gap')}>
           <Input
             type="number"
             dir="ltr"
@@ -193,9 +196,9 @@ export function TextEditor({ sceneId, content }: { sceneId: string; content: Tex
             max={30}
             value={content.gap}
             onChange={(e) => patchContent(sceneId, { gap: Math.max(0, Math.min(30, Number(e.target.value) || 0)) })}
-            className="w-24 text-center"
+            className="block w-24 text-center"
           />
-        </Group>
+        </Field>
         <div className="space-y-1 sm:col-span-2">
           <Switch
             checked={content.autoFit}

@@ -49,40 +49,36 @@ export function SceneList({ onPick }: { onPick?: () => void }) {
           const expired = isExpired(s.schedule, now)
           const active = s.enabled && isActive(s.schedule, now)
           return (
-            <li key={s.id}>
-              <div
-                role="button"
-                tabIndex={0}
+            <li
+              key={s.id}
+              className={cn(
+                'flex items-center gap-1 rounded-xl pe-1.5 transition-colors',
+                s.id === selectedId
+                  ? 'bg-brand-50 ring-1 ring-brand-300 dark:bg-brand-500/10 dark:ring-brand-500/40 forced-colors:outline'
+                  : 'hover:bg-slate-50 dark:hover:bg-slate-800/60',
+              )}
+            >
+              <button
+                type="button"
+                aria-current={s.id === selectedId}
                 onClick={() => {
                   select(s.id)
                   onPick?.()
                 }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    select(s.id)
-                    onPick?.()
-                  }
-                }}
-                className={cn(
-                  'flex cursor-pointer items-center gap-3 rounded-xl p-2 transition-colors',
-                  s.id === selectedId
-                    ? 'bg-brand-50 ring-1 ring-brand-300 dark:bg-brand-500/10 dark:ring-brand-500/40'
-                    : 'hover:bg-slate-50 dark:hover:bg-slate-800/60',
-                )}
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 text-start"
               >
-                <div className={cn(!s.enabled && 'opacity-40')}>
+                <span className={cn(!s.enabled && 'opacity-40')}>
                   <Thumb scene={s} width={project.width} height={project.height} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className={cn(
-                    'truncate text-sm font-semibold text-slate-800 dark:text-slate-100',
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={cn(
+                    'block truncate text-sm font-semibold text-slate-800 dark:text-slate-100',
                     !s.enabled && 'text-slate-500 line-through dark:text-slate-400',
                   )}>
                     {s.name || t('scene.unnamed')}
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] text-slate-500 tabular-nums dark:text-slate-400">{s.schedule.seconds}s</span>
+                  </span>
+                  <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] text-slate-600 tabular-nums dark:text-slate-400">{t('list.seconds', { n: s.schedule.seconds })}</span>
                     {!s.enabled ? (
                       <Badge className={cn(badge, 'bg-slate-100 text-slate-600 ring-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:ring-slate-700')}>{t('list.off')}</Badge>
                     ) : expired ? (
@@ -93,30 +89,31 @@ export function SceneList({ onPick }: { onPick?: () => void }) {
                       <Badge className={cn(badge, 'bg-slate-50 text-slate-600 ring-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:ring-slate-700')}>{t('list.not_now')}</Badge>
                     )}
                     {hasRules(s.schedule) && <CalendarClock className="h-3 w-3 text-slate-500 dark:text-slate-400" aria-hidden="true" />}
-                  </div>
-                </div>
-                <div className="flex flex-col">
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); move(s.id, -1) }}
-                    disabled={i === 0}
-                    title={t('common.up')}
-                    aria-label={t('common.up')}
-                    className="rounded p-0.5 text-slate-500 hover:text-slate-800 disabled:opacity-25 dark:text-slate-400 dark:hover:text-slate-200"
-                  >
-                    <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); move(s.id, 1) }}
-                    disabled={i === project.scenes.length - 1}
-                    title={t('common.down')}
-                    aria-label={t('common.down')}
-                    className="rounded p-0.5 text-slate-500 hover:text-slate-800 disabled:opacity-25 dark:text-slate-400 dark:hover:text-slate-200"
-                  >
-                    <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
+                  </span>
+                </span>
+              </button>
+              {/* aria-disabled and not disabled: a scene that reaches the end keeps the focus on its arrow. */}
+              <div className="flex flex-col">
+                <button
+                  type="button"
+                  onClick={() => i > 0 && move(s.id, -1)}
+                  aria-disabled={i === 0}
+                  title={t('common.up')}
+                  aria-label={t('list.move_up', { name: s.name || t('scene.unnamed') })}
+                  className="grid h-7 w-8 place-items-center rounded-lg text-slate-500 hover:text-slate-800 aria-disabled:opacity-25 dark:text-slate-400 dark:hover:text-slate-200"
+                >
+                  <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => i < project.scenes.length - 1 && move(s.id, 1)}
+                  aria-disabled={i === project.scenes.length - 1}
+                  title={t('common.down')}
+                  aria-label={t('list.move_down', { name: s.name || t('scene.unnamed') })}
+                  className="grid h-7 w-8 place-items-center rounded-lg text-slate-500 hover:text-slate-800 aria-disabled:opacity-25 dark:text-slate-400 dark:hover:text-slate-200"
+                >
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
             </li>
           )

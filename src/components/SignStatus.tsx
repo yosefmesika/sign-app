@@ -39,7 +39,7 @@ export function SignStatus() {
       <div className="flex min-w-0 flex-wrap items-center gap-x-2">
         <span className={tone}>{text}</span>
         {found === null && !looking && !busy && (
-          <button type="button" onClick={() => void refresh()} className="font-semibold text-brand-700 hover:underline dark:text-brand-400">
+          <button type="button" onClick={() => void refresh()} className="py-1 font-semibold text-brand-700 hover:underline dark:text-brand-400">
             {t('sign.retry')}
           </button>
         )}

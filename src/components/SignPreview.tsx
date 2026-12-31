@@ -95,6 +95,8 @@ export function SignPreview({
     <div ref={wrap} className={cn('w-full', className)}>
       <canvas
         ref={canvas}
+        role="img"
+        aria-label={scene?.name}
         className="mx-auto block max-w-full rounded-md bg-black"
         style={{ width: width * scale, aspectRatio: `${width} / ${height}` }}
       />
@@ -126,7 +128,8 @@ export function Thumb({ scene, width, height }: { scene: Scene; width: number; h
   return (
     <canvas
       ref={ref}
-      className="pixelated shrink-0 rounded-md bg-black"
+      aria-hidden="true"
+      className="pixelated block shrink-0 rounded-md bg-black"
       style={{ width: 96, aspectRatio: `${width} / ${height}` }}
     />
   )

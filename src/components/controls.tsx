@@ -31,12 +31,12 @@ export function LangToggle({ className = '' }: { className?: string }) {
     <button
       type="button"
       onClick={toggleLang}
-      aria-label={label}
       title={label}
       className={`flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700 transition-colors hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:text-white ${className}`}
     >
       <Languages className="h-[18px] w-[18px]" aria-hidden="true" />
-      {lang === 'he' ? 'EN' : 'עב'}
+      <span lang={lang === 'he' ? 'en' : 'he'}>{lang === 'he' ? 'EN' : 'עב'}</span>
+      <span className="sr-only">{label}</span>
     </button>
   )
 }

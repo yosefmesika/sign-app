@@ -21,10 +21,12 @@ const useToastStore = create<ToastStore>((set) => ({
   toasts: [],
   push: (type, message) => {
     const id = uid()
-    set((s) => ({ toasts: [...s.toasts, { id, type, message }] }))
+    set((s) => ({ toasts: [...s.toasts.filter((t) => t.message !== message), { id, type, message }] }))
+    // An error says what to do about it, so it stays until it is closed.
+    if (type === 'error') return
     setTimeout(() => {
       set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }))
-    }, 3200)
+    }, 5000)
   },
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }))
@@ -36,9 +38,9 @@ export const toast = {
 }
 
 const icons = {
-  success: <CheckCircle2 className="h-5 w-5 text-emerald-500" aria-hidden="true" />,
-  error: <AlertTriangle className="h-5 w-5 text-rose-500" aria-hidden="true" />,
-  info: <Info className="h-5 w-5 text-brand-500" aria-hidden="true" />,
+  success: <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />,
+  error: <AlertTriangle className="h-5 w-5 shrink-0 text-rose-500" aria-hidden="true" />,
+  info: <Info className="h-5 w-5 shrink-0 text-brand-500" aria-hidden="true" />,
 }
 
 export function Toaster() {
@@ -48,7 +50,7 @@ export function Toaster() {
     <div
       role="status"
       aria-live="polite"
-      className="no-print pointer-events-none fixed bottom-5 left-1/2 z-[100] flex -translate-x-1/2 flex-col items-center gap-2"
+      className="no-print pointer-events-none fixed bottom-40 left-1/2 z-[100] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-2 sm:bottom-28"
     >
       <AnimatePresence>
         {toasts.map((item) => (
@@ -67,7 +69,7 @@ export function Toaster() {
               type="button"
               onClick={() => dismiss(item.id)}
               aria-label={t('common.close')}
-              className="text-slate-500 transition-colors hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+              className="-me-1.5 rounded p-1 text-slate-500 transition-colors hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

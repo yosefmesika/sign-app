@@ -123,7 +123,8 @@ export default function App() {
   // On a phone the editor sits under the list; bring it into view on a pick.
   const onPick = () => {
     if (window.innerWidth < 1024) {
-      setTimeout(() => editor.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+      setTimeout(() => editor.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }), 50)
     }
   }
 
@@ -131,7 +132,7 @@ export default function App() {
     <div className="min-h-screen min-h-[100dvh] pb-40 sm:pb-28">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-brand-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
       >
         {t('a11y.skip')}
       </a>
@@ -149,7 +150,7 @@ export default function App() {
             </div>
           </div>
           <nav aria-label={t('app.title')} className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => setPlayerOpen(true)} title={t('player.title')} aria-label={t('player.title')}>
+            <Button variant="outline" onClick={() => setPlayerOpen(true)} title={t('player.title')} aria-label={t('player.open')}>
               <Play className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">{t('player.open')}</span>
             </Button>
@@ -167,10 +168,10 @@ export default function App() {
       </header>
 
       <main id="main-content" tabIndex={-1} className="mx-auto grid max-w-6xl gap-5 px-4 py-5 outline-none lg:grid-cols-[340px_1fr] lg:items-start">
-        <div className="lg:sticky lg:top-5">
+        <div className="min-w-0 lg:sticky lg:top-5">
           <SceneList onPick={onPick} />
         </div>
-        <div ref={editor} className="scroll-mt-4">
+        <div ref={editor} className="min-w-0 scroll-mt-4">
           {selected ? (
             <SceneEditor key={selected.id} scene={selected} />
           ) : (
@@ -182,8 +183,8 @@ export default function App() {
       <footer className="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0 text-sm">
-            <div className="truncate text-slate-700 dark:text-slate-300">
-              {t('state.counts', { n: project.scenes.length, active: activeNow })}
+            <div className="text-slate-700 dark:text-slate-300">
+              {t('state.scenes', { n: project.scenes.length })} · {t('state.showing', { n: activeNow })}
             </div>
             <div className={cn(
               'text-xs',

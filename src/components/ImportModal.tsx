@@ -56,7 +56,12 @@ export function ImportModal({ open, onClose }: { open: boolean; onClose: () => v
         {result ? (
           <div className="space-y-4">
             <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">
-              {t('import.summary', result.report as unknown as Record<string, number>)}
+              {t('import.summary', {
+                scenes: t('state.scenes', { n: result.report.scenes }),
+                text: result.report.text,
+                image: result.report.image,
+                native: result.report.native,
+              })}
             </p>
             {result.report.warnings.length > 0 && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
@@ -71,7 +76,7 @@ export function ImportModal({ open, onClose }: { open: boolean; onClose: () => v
                 </ul>
               </div>
             )}
-            <p className="text-xs leading-relaxed text-slate-500">{t('import.replace_note')}</p>
+            <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t('import.replace_note')}</p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={apply}>{t('import.apply')}</Button>
               <Button variant="outline" onClick={() => setResult(null)}>{t('import.back')}</Button>
@@ -80,14 +85,14 @@ export function ImportModal({ open, onClose }: { open: boolean; onClose: () => v
         ) : (
           <div className="space-y-5">
             <section>
-              <h4 className="mb-2 flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100">
+              <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100">
                 <FolderOpen className="h-4 w-4 text-brand-600" />
                 {t('import.from_folder')}
-              </h4>
+              </h3>
               {info?.dir ? (
                 <>
                   <p dir="ltr" className="mb-2 truncate text-left text-xs text-slate-500 dark:text-slate-400">{info.dir}\work</p>
-                  {info.files.length === 0 && <p className="text-sm text-slate-500">{t('import.no_files')}</p>}
+                  {info.files.length === 0 && <p className="text-sm text-slate-500 dark:text-slate-400">{t('import.no_files')}</p>}
                   <ul className="space-y-1.5">
                     {info.files.map((f) => (
                       <li key={f.name}>
@@ -112,16 +117,16 @@ export function ImportModal({ open, onClose }: { open: boolean; onClose: () => v
                   </ul>
                 </>
               ) : (
-                <p className="text-sm text-slate-500">{info ? t('import.no_hdplayer') : t('common.loading')}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{info ? t('import.no_hdplayer') : t('common.loading')}</p>
               )}
             </section>
 
             <section className="border-t border-slate-100 pt-5 dark:border-slate-800">
-              <h4 className="mb-2 flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100">
+              <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100">
                 <FileUp className="h-4 w-4 text-brand-600" />
                 {t('import.upload')}
-              </h4>
-              <p className="mb-3 text-xs text-slate-500">{t('import.upload_hint')}</p>
+              </h3>
+              <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">{t('import.upload_hint')}</p>
               <input
                 ref={input}
                 type="file"

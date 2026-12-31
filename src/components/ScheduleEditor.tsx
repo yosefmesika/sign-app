@@ -37,13 +37,13 @@ export function ScheduleEditor({ sceneId, schedule, locked }: {
 
   return (
     <Card className="p-4 sm:p-5">
-      <h3 className="mb-4 flex items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white">
+      <h2 className="mb-4 flex items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white">
         <CalendarClock className="h-4 w-4 text-brand-600" />
         {t('schedule.title')}
-      </h3>
+      </h2>
 
       {locked ? (
-        <p className="text-sm text-slate-500">{t('schedule.locked')}</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{t('schedule.locked')}</p>
       ) : (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -53,11 +53,12 @@ export function ScheduleEditor({ sceneId, schedule, locked }: {
               dir="ltr"
               min={1}
               max={3600}
+              aria-label={t('schedule.seconds')}
               value={schedule.seconds}
               onChange={(e) => patch(sceneId, { seconds: Math.min(3600, Math.max(1, Math.round(Number(e.target.value) || 1))) })}
               className="w-24 text-center"
             />
-            <span className="text-sm text-slate-500 dark:text-slate-400">{t('schedule.seconds_unit')}</span>
+            <span className="text-sm text-slate-500 dark:text-slate-400">{t('schedule.seconds_unit', { n: schedule.seconds })}</span>
           </div>
 
           <Rule
@@ -67,9 +68,9 @@ export function ScheduleEditor({ sceneId, schedule, locked }: {
           >
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span>{t('schedule.from')}</span>
-              <Input type="date" value={dates.from} className="w-auto" onChange={(e) => patch(sceneId, { dates: { ...dates, from: e.target.value } })} />
+              <Input type="date" aria-label={t('schedule.date_from')} value={dates.from} className="w-auto" onChange={(e) => patch(sceneId, { dates: { ...dates, from: e.target.value } })} />
               <span>{t('schedule.to')}</span>
-              <Input type="date" value={dates.to} className="w-auto" onChange={(e) => patch(sceneId, { dates: { ...dates, to: e.target.value } })} />
+              <Input type="date" aria-label={t('schedule.date_to')} value={dates.to} className="w-auto" onChange={(e) => patch(sceneId, { dates: { ...dates, to: e.target.value } })} />
             </div>
             {dates.on && (!dates.from || !dates.to || dates.from > dates.to) && (
               <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-300">
@@ -102,8 +103,8 @@ export function ScheduleEditor({ sceneId, schedule, locked }: {
                   className={cn(
                     'h-9 w-11 rounded-lg text-sm font-bold transition-colors',
                     week.days[i]
-                      ? 'bg-brand-600 text-white'
-                      : 'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400',
+                      ? 'bg-brand-700 text-white forced-colors:outline'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400',
                   )}
                 >
                   {t(key)}
@@ -125,9 +126,9 @@ export function ScheduleEditor({ sceneId, schedule, locked }: {
           >
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span>{t('schedule.from')}</span>
-              <Input type="time" dir="ltr" value={hours.from} className="w-auto" onChange={(e) => patch(sceneId, { hours: { ...hours, from: e.target.value } })} />
+              <Input type="time" dir="ltr" aria-label={t('schedule.hour_from')} value={hours.from} className="w-auto" onChange={(e) => patch(sceneId, { hours: { ...hours, from: e.target.value } })} />
               <span>{t('schedule.to')}</span>
-              <Input type="time" dir="ltr" value={hours.to} className="w-auto" onChange={(e) => patch(sceneId, { hours: { ...hours, to: e.target.value } })} />
+              <Input type="time" dir="ltr" aria-label={t('schedule.hour_to')} value={hours.to} className="w-auto" onChange={(e) => patch(sceneId, { hours: { ...hours, to: e.target.value } })} />
             </div>
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('schedule.hours_hint')}</p>
           </Rule>
