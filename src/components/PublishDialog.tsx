@@ -17,7 +17,7 @@ const needsRender = (s: Scene) => s.content.kind === 'text' && !(s.useOriginal &
 export function PublishDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, te } = useT()
   const project = useProject((s) => s.project)
-  const markSaved = useProject((s) => s.markSaved)
+  const flush = useProject((s) => s.flush)
   const [fileName, setFileName] = useState('')
   const [info, setInfo] = useState<HdplayerInfo | null>(null)
   const [working, setWorking] = useState(false)
@@ -52,18 +52,16 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
     setWorking(true)
     setError(null)
     try {
+      if (!(await flush())) return setError(te('not_saved'))
       const renders: Record<string, string> = {}
       for (const s of enabled) {
         if (needsRender(s)) renders[s.id] = await renderPng(s, project.width, project.height)
       }
-      const r = await api.publish(project, fileName, renders)
+      const r = await api.publish(project, useProject.getState().rev, fileName, renders)
       if (!r.ok) setError(te(r.error, r.detail))
-      else {
-        markSaved()
-        setResult(r)
-      }
-    } catch {
-      setError(t('err.generic'))
+      else setResult(r)
+    } catch (e) {
+      setError(te((e as Error).message))
     } finally {
       setWorking(false)
     }
@@ -76,7 +74,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
   const savedName = result?.fileName || fileName.replace(/(\.boo)+$/i, '')
 
   return (
-    <Modal open={open} onClose={working ? () => {} : onClose} title={result ? t('publish.done_title') : t('publish.title')} className="max-w-xl">
+    <Modal open={open} onClose={working ? undefined : onClose} title={result ? t('publish.done_title') : t('publish.title')} className="max-w-xl">
       <div className="max-h-[75vh] overflow-y-auto p-5">
         {result ? (
           <div className="space-y-4 text-sm">
@@ -147,7 +145,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                 {working ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 {working ? t('publish.working') : t('publish.go')}
               </Button>
-              <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
+              <Button variant="outline" onClick={onClose} disabled={working}>{t('common.cancel')}</Button>
             </div>
           </div>
         )}

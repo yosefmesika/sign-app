@@ -30,7 +30,7 @@ export const useSign = create<SignStore>()((set, get) => ({
       else if (r.busy) set({ state: r.sign ?? {}, error: null })
       else set({ found: r.found ?? null, state: r.sign ?? {}, error: null })
     } catch (e) {
-      set({ error: String((e as Error)?.message || e) })
+      set({ error: (e as Error).message })
     } finally {
       set({ looking: false })
     }

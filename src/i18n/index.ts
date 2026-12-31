@@ -27,7 +27,18 @@ const he: Dict = {
   'state.saving': 'שומר…',
   'state.saved': 'נשמר במחשב · השלט עוד לא עודכן',
   'state.error': 'השמירה נכשלה - בדוק שהשרת רץ',
+  'state.conflict': 'לא נשמר - הפרויקט השתנה במכשיר אחר',
+  'state.updated': 'הפרויקט עודכן לפי מה שנשמר במכשיר אחר',
   'state.counts': '{n} סצנות · {active} מוצגות עכשיו',
+
+  'conflict.title': 'הפרויקט השתנה במכשיר אחר',
+  'conflict.what': 'במכשיר אחר או בחלון אחר נשמרה גרסה חדשה של הפרויקט, ובינתיים היו שינויים גם כאן. השינויים מכאן עוד לא נשמרו.',
+  'conflict.choice': 'אפשר לטעון את הגרסה שנשמרה ולוותר על השינויים האחרונים מכאן, או לשמור את הגרסה שכאן במקומה. לפני ההחלפה נשמר עותק של הגרסה השנייה ב-data\\backups.',
+  'conflict.take_saved': 'טעינת הגרסה שנשמרה',
+  'conflict.keep_mine': 'שמירת הגרסה שכאן',
+
+  'load.damaged_project': 'קובץ הפרויקט היה פגום, ולכן נפתח פרויקט חדש. הקובץ הפגום נמצא ב-data\\backups\\{file}.',
+  'load.damaged_settings': 'קובץ ההגדרות היה פגום, ולכן ההגדרות אופסו. הקובץ הפגום נמצא ב-data\\backups\\{file}.',
 
   'kind.text': 'טקסט',
   'kind.image': 'תמונה',
@@ -97,7 +108,6 @@ const he: Dict = {
   'image.choose': 'בחר תמונה',
   'image.none': 'לא נבחרה תמונה',
   'image.uploaded': 'התמונה נשמרה',
-  'image.upload_failed': 'העלאת התמונה נכשלה',
   'image.fit': 'התאמה לשלט',
   'image.stretch': 'מתיחה על כל השלט',
   'image.contain': 'שמירת פרופורציות',
@@ -238,7 +248,11 @@ const he: Dict = {
   'settings.saved': 'ההגדרות נשמרו',
 
   'err.generic': 'הפעולה נכשלה',
+  'err.offline': 'השרת לא עונה. צריך לבדוק שהחלון של START.bat פתוח ולנסות שוב.',
+  'err.conflict': 'הפרויקט השתנה במכשיר אחר',
+  'err.not_saved': 'הפרויקט לא נשמר במחשב, ולכן הפעולה נעצרה. צריך לבדוק שהשרת רץ ולנסות שוב.',
   'err.load': 'לא הצלחתי לטעון את הפרויקט',
+  'err.load_hint': 'צריך לבדוק שהחלון של START.bat פתוח. אם הוא פתוח וזה חוזר, סוגרים אותו ומפעילים שוב את START.bat.',
   'err.bad_xml': 'הקובץ אינו XML תקין',
   'err.not_a_boo': 'זה לא קובץ פרויקט של HDPlayer',
   'err.no_hdplayer': 'HDPlayer לא נמצא',
@@ -296,7 +310,18 @@ const en: Dict = {
   'state.saving': 'Saving…',
   'state.saved': 'Saved on this computer · the sign is not updated yet',
   'state.error': 'Saving failed - check the server is running',
+  'state.conflict': 'Not saved - the project changed on another device',
+  'state.updated': 'The project was updated from another device',
   'state.counts': '{n} scenes · {active} showing now',
+
+  'conflict.title': 'The project changed on another device',
+  'conflict.what': 'Another device or window saved a newer copy of the project while there were changes here too. The changes made here are not saved yet.',
+  'conflict.choice': 'Load the saved copy and drop the last changes made here, or save the copy that is here in its place. The other copy is kept in data\\backups before it is replaced.',
+  'conflict.take_saved': 'Load the saved copy',
+  'conflict.keep_mine': 'Save the copy here',
+
+  'load.damaged_project': 'The project file was damaged, so a new project was opened. The damaged file is in data\\backups\\{file}.',
+  'load.damaged_settings': 'The settings file was damaged, so the settings were reset. The damaged file is in data\\backups\\{file}.',
 
   'kind.text': 'Text',
   'kind.image': 'Picture',
@@ -366,7 +391,6 @@ const en: Dict = {
   'image.choose': 'Choose a picture',
   'image.none': 'No picture chosen',
   'image.uploaded': 'Picture saved',
-  'image.upload_failed': 'Uploading the picture failed',
   'image.fit': 'Fit to the sign',
   'image.stretch': 'Stretch over the sign',
   'image.contain': 'Keep proportions',
@@ -507,7 +531,11 @@ const en: Dict = {
   'settings.saved': 'Settings saved',
 
   'err.generic': 'The request failed',
+  'err.offline': 'The server does not answer. Check that the START.bat window is open and try again.',
+  'err.conflict': 'The project changed on another device',
+  'err.not_saved': 'The project was not saved on this computer, so nothing was done. Check the server is running and try again.',
   'err.load': 'Could not load the project',
+  'err.load_hint': 'Check that the START.bat window is open. If it is and this keeps happening, close it and run START.bat again.',
   'err.bad_xml': 'The file is not valid XML',
   'err.not_a_boo': 'This is not an HDPlayer project file',
   'err.no_hdplayer': 'HDPlayer was not found',
@@ -559,7 +587,7 @@ export function useT() {
   const te = (code?: string, detail?: string) => {
     const key = `err.${code || 'generic'}`
     if (dicts[lang][key] ?? dicts.he[key]) return t(key, { detail: detail ?? '' })
-    return [code, detail].filter(Boolean).join(': ')
+    return `${t('err.generic')} (${[code, detail].filter(Boolean).join(': ')})`
   }
   return { t, te, lang }
 }

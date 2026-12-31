@@ -32,8 +32,8 @@ export function ImportModal({ open, onClose }: { open: boolean; onClose: () => v
       const r = await api.importBoo(body)
       if (!r.ok || !r.project || !r.report) setError(te(r.error, r.detail))
       else setResult({ project: r.project, report: r.report })
-    } catch {
-      setError(t('err.generic'))
+    } catch (e) {
+      setError(te((e as Error).message))
     } finally {
       setBusy(null)
     }
@@ -45,8 +45,8 @@ export function ImportModal({ open, onClose }: { open: boolean; onClose: () => v
       await replace(result.project)
       toast.success(t('import.done', { n: result.report.scenes }))
       onClose()
-    } catch {
-      toast.error(t('err.generic'))
+    } catch (e) {
+      toast.error(te((e as Error).message))
     }
   }
 

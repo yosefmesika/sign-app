@@ -159,7 +159,7 @@ export function signRoutes(app, { guard, fail }) {
       if (busy) throw new SignError('busy', busy)
       busy = 'send'
       reserved = true
-      await saveProject(project)
+      await saveProject(project, { rev: req.body?.rev })
 
       const screen = settings.sign.screen
       if (screen?.width && (screen.width !== project.width || screen.height !== project.height)) {

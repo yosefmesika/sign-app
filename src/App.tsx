@@ -13,10 +13,14 @@ import { ImportModal } from '@/components/ImportModal'
 import { PublishDialog } from '@/components/PublishDialog'
 import { SettingsModal } from '@/components/SettingsModal'
 import { PlayerModal } from '@/components/PlayerModal'
-import { Toaster } from '@/components/Toast'
+import { ConflictDialog } from '@/components/ConflictDialog'
+import { Toaster, toast } from '@/components/Toast'
 import { ThemeToggle, LangToggle } from '@/components/controls'
 import { Button, Card } from '@/components/ui'
 import { cn } from '@/lib/utils'
+
+// How long an edit made on another device takes to show up here.
+const SYNC_EVERY = 5000
 
 export default function App() {
   const { t } = useT()
@@ -28,6 +32,9 @@ export default function App() {
   const status = useProject((s) => s.status)
   const selectedId = useProject((s) => s.selectedId)
   const load = useProject((s) => s.load)
+  const sync = useProject((s) => s.sync)
+  const leave = useProject((s) => s.leave)
+  const setAside = useProject((s) => s.setAside)
 
   const [importOpen, setImportOpen] = useState(false)
   const [publishOpen, setPublishOpen] = useState(false)
@@ -52,6 +59,44 @@ export default function App() {
     void load()
   }, [load])
 
+  const conflict = status === 'conflict'
+  const dialogOpen = conflict || importOpen || publishOpen || settingsOpen || playerOpen || Boolean(signMode)
+
+  useEffect(() => {
+    if (dialogOpen) return
+    const check = async () => {
+      if (document.visibilityState === 'visible' && await sync()) toast.info(t('state.updated'))
+    }
+    const timer = setInterval(check, SYNC_EVERY)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', check)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dialogOpen, lang, sync])
+
+  useEffect(() => {
+    // Phones close a page without beforeunload, so going out of sight counts too.
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') leave()
+    }
+    const onClose = (e: BeforeUnloadEvent) => {
+      if (!leave()) e.preventDefault()
+    }
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('beforeunload', onClose)
+    return () => {
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('beforeunload', onClose)
+    }
+  }, [leave])
+
+  useEffect(() => {
+    for (const { what, file } of setAside) toast.error(t(`load.damaged_${what}`, { file }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setAside])
+
   if (!project) {
     return (
       <div className="grid min-h-screen min-h-[100dvh] place-items-center p-4">
@@ -61,6 +106,7 @@ export default function App() {
               <AlertCircle className="h-5 w-5" />
               {t('err.load')}
             </div>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{t('err.load_hint')}</p>
             <pre dir="ltr" className="mt-3 overflow-auto text-left text-xs text-slate-600 dark:text-slate-400">{loadError}</pre>
             <Button className="mt-4" onClick={load}>{t('common.retry')}</Button>
           </Card>
@@ -141,7 +187,7 @@ export default function App() {
             </div>
             <div className={cn(
               'text-xs',
-              status === 'error' ? 'font-semibold text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400',
+              status === 'error' || conflict ? 'font-semibold text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400',
             )}>
               {t(`state.${status}`)}
             </div>
@@ -178,11 +224,12 @@ export default function App() {
         </div>
       </footer>
 
-      <ImportModal open={importOpen} onClose={() => setImportOpen(false)} />
-      <PublishDialog open={publishOpen} onClose={() => setPublishOpen(false)} />
-      <SignDialog mode={signMode} onClose={() => setSignMode(null)} />
-      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-      <PlayerModal open={playerOpen} onClose={() => setPlayerOpen(false)} />
+      <ImportModal open={importOpen && !conflict} onClose={() => setImportOpen(false)} />
+      <PublishDialog open={publishOpen && !conflict} onClose={() => setPublishOpen(false)} />
+      <SignDialog mode={conflict ? null : signMode} onClose={() => setSignMode(null)} />
+      <SettingsModal open={settingsOpen && !conflict} onClose={() => setSettingsOpen(false)} />
+      <PlayerModal open={playerOpen && !conflict} onClose={() => setPlayerOpen(false)} />
+      <ConflictDialog open={conflict} />
       <Toaster />
     </div>
   )

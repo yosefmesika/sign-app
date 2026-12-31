@@ -14,7 +14,8 @@ export function Modal({
   className,
 }: {
   open: boolean
-  onClose: () => void
+  /** Left out when the dialog can't be dismissed: a choice is needed, or work is under way. */
+  onClose?: () => void
   title?: string
   children: ReactNode
   className?: string
@@ -24,7 +25,7 @@ export function Modal({
   const panel = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose?.()
     if (open) document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [open, onClose])
@@ -64,15 +65,17 @@ export function Modal({
                 <h3 id={titleId} className="font-display text-lg font-bold text-slate-900 dark:text-white">
                   {title}
                 </h3>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  title={t('common.close')}
-                  aria-label={t('common.close')}
-                  className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
-                >
-                  <X className="h-5 w-5" aria-hidden="true" />
-                </button>
+                {onClose && (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    title={t('common.close')}
+                    aria-label={t('common.close')}
+                    className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                )}
               </div>
             )}
             {children}

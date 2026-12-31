@@ -11,7 +11,7 @@ import { toast } from './Toast'
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(n) || lo))
 
 export function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useT()
+  const { t, te } = useT()
   const project = useProject((s) => s.project)
   const setMeta = useProject((s) => s.setMeta)
   const [name, setName] = useState('')
@@ -48,8 +48,8 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
       if (!r.ok) throw new Error(r.error)
       toast.success(t('settings.saved'))
       onClose()
-    } catch {
-      toast.error(t('err.generic'))
+    } catch (e) {
+      toast.error(te((e as Error).message))
     }
   }
 

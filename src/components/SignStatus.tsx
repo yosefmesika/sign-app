@@ -9,7 +9,7 @@ const EVERY = 30_000
 
 /** One line under the save status: is the sign on the cable, and what is left to do the first time. */
 export function SignStatus() {
-  const { t } = useT()
+  const { t, te } = useT()
   const { found, state, looking, busy, error, refresh } = useSign()
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export function SignStatus() {
         )}
         {looking && found !== undefined && <span className="text-slate-500 dark:text-slate-400">{t('sign.looking')}</span>}
         {next && found && <span className="text-slate-500 dark:text-slate-400">· {next}</span>}
-        {error && <span dir="ltr" className="text-rose-600 dark:text-rose-400">{error}</span>}
+        {error && <span className="text-rose-600 dark:text-rose-400">{te(error)}</span>}
       </div>
     </div>
   )

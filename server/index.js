@@ -22,8 +22,8 @@ import { makeResolver } from './sign/files.js'
 import { convertedPhotoPath } from './sign/program.js'
 import { signRoutes } from './signApi.js'
 import {
-  BACKUPS, MEDIA, OUT, RENDERS, ROOT, cleanName, ensureDirs, loadProject, loadSettings,
-  saveProject, stamp, updateSettings,
+  BACKUPS, MEDIA, OUT, RENDERS, ROOT, StaleProject, cleanName, ensureDirs, loadProject, loadSettings,
+  projectRev, saveProject, setAsideDamaged, stamp, updateSettings, validProject,
 } from './store.js'
 
 const DIST = path.join(ROOT, 'dist')
@@ -53,6 +53,7 @@ const guard = (handler) => async (req, res) => {
     await handler(req, res)
   } catch (error) {
     if (error instanceof BooError) return fail(res, error.message, error.detail)
+    if (error instanceof StaleProject) return res.status(409).json({ ok: false, error: 'conflict' })
     console.error('[sign-app]', error)
     return fail(res, 'server_error', String(error?.message || error))
   }
@@ -60,24 +61,28 @@ const guard = (handler) => async (req, res) => {
 
 const forward = (p) => p.replace(/\\/g, '/')
 
-const validProject = (p) => p && typeof p === 'object' && Array.isArray(p.scenes)
-  && Number.isFinite(p.width) && Number.isFinite(p.height)
-
 app.get('/api/health', guard(async (req, res) => {
   res.json({ ok: true, hdplayer: findHdplayer(await loadSettings()) })
 }))
 
+await ensureDirs()
+const setAside = await setAsideDamaged()
+for (const { file } of setAside) console.error(`[sign-app] damaged file moved to ${path.join(BACKUPS, file)}`)
+
 // --- the project ------------------------------------------------------------
 app.get('/api/project', guard(async (req, res) => {
-  res.json({ ok: true, project: await loadProject() })
+  // The first page to open tells about a file that was set aside at startup.
+  res.json({ ok: true, ...await loadProject(), setAside: setAside.splice(0) })
+}))
+
+app.get('/api/project/rev', guard(async (req, res) => {
+  res.json({ ok: true, rev: await projectRev() })
 }))
 
 app.put('/api/project', guard(async (req, res) => {
-  const project = req.body?.project
+  const { project, rev, replace } = req.body ?? {}
   if (!validProject(project)) return fail(res, 'bad_project')
-  // Replacing the whole project (an import) keeps a copy of what it replaced.
-  await saveProject(project, { backup: req.body?.reason === 'import' })
-  res.json({ ok: true })
+  res.json({ ok: true, rev: await saveProject(project, { rev, replace: replace === true }) })
 }))
 
 // --- settings -----------------------------------------------------------------
@@ -150,7 +155,7 @@ app.get('/api/media/:name', (req, res) => {
 // so imported pictures like the flag still preview.
 app.get('/api/file', guard(async (req, res) => {
   const want = String(req.query.path || '')
-  const project = await loadProject()
+  const { project } = await loadProject()
   const scene = project.scenes.find((s) => s.content?.kind === 'image' && s.content.file === want)
   if (!scene || !IMAGE.test(want)) return res.status(403).end()
   const file = path.resolve(want)
@@ -168,7 +173,7 @@ app.get('/api/file', guard(async (req, res) => {
 app.post('/api/publish', guard(async (req, res) => {
   const project = req.body?.project
   if (!validProject(project)) return fail(res, 'bad_project')
-  await saveProject(project)
+  await saveProject(project, { rev: req.body?.rev })
   const settings = await loadSettings()
   const fileName = cleanName(req.body?.fileName || settings.fileName || project.name)
   if (!fileName) return fail(res, 'bad_name')
@@ -251,7 +256,6 @@ function lanAddress() {
   return 'localhost'
 }
 
-await ensureDirs()
 app.listen(PORT, '0.0.0.0', async () => {
   const dir = findHdplayer(await loadSettings())
   console.log('')

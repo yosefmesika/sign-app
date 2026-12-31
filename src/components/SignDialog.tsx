@@ -48,7 +48,8 @@ function Notice({ tone, children }: { tone: 'warn' | 'error' | 'ok'; children: R
 export function SignDialog({ mode, onClose }: { mode: SignMode | null; onClose: () => void }) {
   const { t, te } = useT()
   const project = useProject((s) => s.project)
-  const markSaved = useProject((s) => s.markSaved)
+  const flush = useProject((s) => s.flush)
+  const markSent = useProject((s) => s.markSent)
   const setState = useSign((s) => s.setState)
   const setBusy = useSign((s) => s.setBusy)
   const refresh = useSign((s) => s.refresh)
@@ -98,8 +99,8 @@ export function SignDialog({ mode, onClose }: { mode: SignMode | null; onClose: 
           return ok ? null : { id: s.id, name: s.name }
         }))
         if (live) setUnreadable(bad.filter((x): x is { id: string; name: string } => Boolean(x)))
-      } catch {
-        if (live) setError(t('err.generic'))
+      } catch (e) {
+        if (live) setError(te((e as Error).message))
       } finally {
         if (live) setPreparing(false)
       }
@@ -123,8 +124,8 @@ export function SignDialog({ mode, onClose }: { mode: SignMode | null; onClose: 
     setError(null)
     try {
       await fn()
-    } catch {
-      setError(t('err.generic'))
+    } catch (e) {
+      setError(te((e as Error).message))
     } finally {
       setWorking(false)
       setBusy(null)
@@ -149,6 +150,7 @@ export function SignDialog({ mode, onClose }: { mode: SignMode | null; onClose: 
     let sentJob = false
     await run('send', async () => {
       setJob(null)
+      if (!(await flush())) return setError(te('not_saved'))
       setDrawing(true)
       const renders: Record<string, string> = {}
       const drawnIds = plan ? new Set(plan.drawn.map((d) => d.id)) : null
@@ -161,9 +163,8 @@ export function SignDialog({ mode, onClose }: { mode: SignMode | null; onClose: 
       } finally {
         setDrawing(false)
       }
-      const r = await api.signSend(project, renders)
+      const r = await api.signSend(project, useProject.getState().rev, renders)
       if (!r.ok || !r.job) return setError(te(r.error, r.detail))
-      markSaved()
       sentJob = true
       for (;;) {
         await new Promise((ok) => setTimeout(ok, 400))
@@ -172,6 +173,7 @@ export function SignDialog({ mode, onClose }: { mode: SignMode | null; onClose: 
         setJob(j.job)
         if (j.job.done) {
           if (j.job.error) setError(te(j.job.error.error, j.job.error.detail))
+          else markSent()
           break
         }
       }
@@ -191,7 +193,7 @@ export function SignDialog({ mode, onClose }: { mode: SignMode | null; onClose: 
 
   const title = t(`sign.title_${mode}`)
   return (
-    <Modal open={Boolean(mode)} onClose={working ? () => {} : onClose} title={title} className="max-w-xl">
+    <Modal open={Boolean(mode)} onClose={working ? undefined : onClose} title={title} className="max-w-xl">
       <div className="max-h-[75vh] space-y-4 overflow-y-auto p-5 text-sm">
         {mode === 'check' && (
           <>

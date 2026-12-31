@@ -27,13 +27,13 @@ export function ImageEditor({ sceneId, content }: { sceneId: string; content: Im
     try {
       const r = await api.uploadMedia(file.name, await readAsDataUrl(file))
       if (!r.ok || !r.file) {
-        toast.error(r.error ? te(r.error, r.detail) : t('image.upload_failed'))
+        toast.error(te(r.error, r.detail))
         return
       }
       patchContent(sceneId, { file: r.file })
       toast.success(t('image.uploaded'))
-    } catch {
-      toast.error(t('image.upload_failed'))
+    } catch (e) {
+      toast.error(te((e as Error).message))
     } finally {
       setBusy(false)
       if (input.current) input.current.value = ''

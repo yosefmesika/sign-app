@@ -2,9 +2,8 @@
 // settings, uploaded pictures, the images rendered for the last publish, and
 // backups. All of it under ./data, which is this computer's and nobody else's.
 
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { uid } from './boo.js'
@@ -38,14 +37,16 @@ export function cleanName(name) {
   return !cleaned || RESERVED_NAME.test(cleaned) ? '' : cleaned
 }
 
-async function readJson(file, fallback) {
+async function readText(file) {
   try {
-    return JSON.parse(await readFile(file, 'utf8'))
+    return await readFile(file, 'utf8')
   } catch (error) {
-    if (error.code === 'ENOENT') return fallback()
+    if (error.code === 'ENOENT') return null
     throw error
   }
 }
+
+const parse = (text) => JSON.parse(text.replace(/^\uFEFF/, ''))
 
 const queues = new Map()
 
@@ -56,18 +57,16 @@ function enqueue(file, task) {
   return next
 }
 
-/** Write to a unique temp file beside the target and rename over it, serialized per path. */
-function writeJson(file, data) {
-  return enqueue(file, async () => {
-    const temp = `${file}.${randomUUID()}.tmp`
-    try {
-      await writeFile(temp, JSON.stringify(data, null, 2), 'utf8')
-      await rename(temp, file)
-    } catch (error) {
-      await rm(temp, { force: true }).catch(() => {})
-      throw error
-    }
-  })
+/** Write to a unique temp file beside the target and rename over it. */
+async function replaceFile(file, text) {
+  const temp = `${file}.${randomUUID()}.tmp`
+  try {
+    await writeFile(temp, text, 'utf8')
+    await rename(temp, file)
+  } catch (error) {
+    await rm(temp, { force: true }).catch(() => {})
+    throw error
+  }
 }
 
 const line = (text, patch = {}) => ({
@@ -102,37 +101,86 @@ export function defaultProject() {
   }
 }
 
-export const loadProject = () => readJson(PROJECT, defaultProject)
+export const validProject = (p) => p && typeof p === 'object' && Array.isArray(p.scenes)
+  && Number.isFinite(p.width) && Number.isFinite(p.height)
 
-export function saveProject(project, { backup = false } = {}) {
+/** A save that started from an older copy of the project than the one on disk. */
+export class StaleProject extends Error {}
+
+const revision = (text) => (text === null ? null : createHash('sha1').update(text).digest('hex'))
+
+export const projectRev = async () => revision(await readText(PROJECT))
+
+export async function loadProject() {
+  const text = await readText(PROJECT)
+  return { project: text === null ? defaultProject() : parse(text), rev: revision(text) }
+}
+
+/**
+ * The page sends a scene it did not touch as { id, keep: true }, so that the
+ * last save still fits in what a browser sends from a page that is closing.
+ */
+function withKept(project, text) {
+  if (!project.scenes.some((s) => s.keep)) return project
+  const saved = new Map(text === null ? [] : parse(text).scenes.map((s) => [s.id, s]))
+  return {
+    ...project,
+    scenes: project.scenes.map((s) => {
+      if (!s.keep) return s
+      if (!saved.has(s.id)) throw new Error(`scene ${s.id} is not in the saved project`)
+      return saved.get(s.id)
+    }),
+  }
+}
+
+/**
+ * Save over the copy that `rev` names, or over whatever is there with
+ * `replace`, which backs it up first. Returns the new revision.
+ */
+export function saveProject(project, { rev, replace = false } = {}) {
   return enqueue(PROJECT, async () => {
-    if (backup && existsSync(PROJECT)) await copyFile(PROJECT, path.join(BACKUPS, `project-${stamp()}.json`))
-    const temp = `${PROJECT}.${randomUUID()}.tmp`
-    try {
-      await writeFile(temp, JSON.stringify(project, null, 2), 'utf8')
-      await rename(temp, PROJECT)
-    } catch (error) {
-      await rm(temp, { force: true }).catch(() => {})
-      throw error
-    }
+    const current = await readText(PROJECT)
+    if (!replace && rev !== revision(current)) throw new StaleProject()
+    if (replace && current !== null) await copyFile(PROJECT, path.join(BACKUPS, `project-${stamp()}.json`))
+    const text = JSON.stringify(withKept(project, current), null, 2)
+    await replaceFile(PROJECT, text)
+    return revision(text)
   })
 }
 
-export const loadSettings = () => readJson(SETTINGS, () => ({ hdplayerDir: '', fileName: '' }))
-export const saveSettings = (settings) => writeJson(SETTINGS, settings)
+export async function loadSettings() {
+  const text = await readText(SETTINGS)
+  return text === null ? { hdplayerDir: '', fileName: '' } : parse(text)
+}
 
 export function updateSettings(fn) {
   return enqueue(SETTINGS, async () => {
     const current = await loadSettings()
     const next = await fn(current)
-    const temp = `${SETTINGS}.${randomUUID()}.tmp`
-    try {
-      await writeFile(temp, JSON.stringify(next, null, 2), 'utf8')
-      await rename(temp, SETTINGS)
-    } catch (error) {
-      await rm(temp, { force: true }).catch(() => {})
-      throw error
-    }
+    await replaceFile(SETTINGS, JSON.stringify(next, null, 2))
     return next
   })
+}
+
+const validSettings = (s) => s && typeof s === 'object' && !Array.isArray(s)
+
+/**
+ * A power cut can leave a file here cut short or empty. Moves such a file to
+ * the backups, so that the app opens with the defaults, and returns what moved.
+ */
+export async function setAsideDamaged() {
+  const moved = []
+  for (const [what, file, valid] of [['project', PROJECT, validProject], ['settings', SETTINGS, validSettings]]) {
+    const text = await readText(file)
+    if (text === null) continue
+    try {
+      if (valid(parse(text))) continue
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error
+    }
+    const name = `${what}-damaged-${stamp()}.json`
+    await rename(file, path.join(BACKUPS, name))
+    moved.push({ what, file: name })
+  }
+  return moved
 }

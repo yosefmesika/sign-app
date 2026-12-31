@@ -102,7 +102,9 @@ hours. These write HDPlayer's own scene attributes so the controller applies
 them on its own. "On the sign" previews the active loop at real speed.
 
 Every edit autosaves to `data\project.json`. Nothing reaches the sign until
-you send.
+you send. With the app open on a computer and a phone, each one picks up what
+the other saved within about five seconds. If both changed the project before
+that, the page asks which copy to keep.
 
 ## Sending
 
@@ -141,7 +143,7 @@ uses the exported `.boo`.
 | `data\settings.json` | HDPlayer path, last export name, and cached controller state |
 | `data\media` | uploaded pictures |
 | `data\renders` | rendered text PNGs for HDPlayer exports |
-| `data\backups` | project and `.boo` backups |
+| `data\backups` | project and `.boo` backups, and damaged files found at startup |
 | `data\out` | fallback export folder when HDPlayer is not found |
 
 ## Endpoints
@@ -152,26 +154,29 @@ are rejected with 403 (`server/own-pages.js`).
 
 | Route | Purpose |
 |---|---|
-| `GET`/`PUT /api/project` | load or save the project |
+| `GET /api/project` | the project and its revision (`rev`) |
+| `GET /api/project/rev` | the revision alone |
+| `PUT /api/project` | save `{project, rev}`; 409 if the saved project is newer than `rev` |
 | `GET`/`POST /api/settings` | HDPlayer folder and default file name |
 | `GET /api/hdplayer` | detected HDPlayer folder and its `.boo` files |
 | `POST /api/import` | parse a `.boo` from `{file}` or `{xml}` without saving |
 | `POST /api/media` | store an uploaded image (`{name, data}`) |
 | `GET /api/media/:name` | serve an uploaded image |
 | `GET /api/file?path=` | serve an imported image path referenced by the active project |
-| `POST /api/publish` | write a `.boo` project for HDPlayer |
+| `POST /api/publish` | save `{project, rev}` and write it as a `.boo` for HDPlayer |
 | `GET /api/sign/status` | check controller reachability and cached state |
 | `POST /api/sign/check` | read controller info (read-only) |
 | `POST /api/sign/clock` | set controller clock to local PC time |
 | `POST /api/sign/plan` | inspect which scenes need browser rendering vs HDPlayer XML |
-| `POST /api/sign/send` | start a program upload job |
+| `POST /api/sign/send` | save `{project, rev}` and start a program upload job |
 | `GET /api/sign/job/:id` | poll upload progress and result |
 
 ## Tests and fake controller
 
 `npm test` tests UDP framing, `.boo` round-tripping, RVF Hebrew decoding,
-program generation, input validation, an end-to-end session against the fake
-controller, and the guard that blocks hardware settings and firmware writes.
+program generation, input validation, saving from two devices, damaged data
+files, an end-to-end session against the fake controller, and the guard that
+blocks hardware settings and firmware writes.
 
 To try the UI without a physical sign, start the fake controller in one
 terminal:

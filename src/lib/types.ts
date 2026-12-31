@@ -79,6 +79,26 @@ export interface Project {
   scenes: Scene[]
 }
 
+/** A scene the server already has as it is. */
+export interface KeptScene {
+  id: string
+  keep: true
+}
+
+export interface ProjectSave {
+  project: Omit<Project, 'scenes'> & { scenes: (Scene | KeptScene)[] }
+  /** The revision the edits started from. */
+  rev?: string | null
+  /** Save over whatever is there. The server backs it up first. */
+  replace?: boolean
+}
+
+/** A damaged file the server moved to the backups when it started. */
+export interface SetAside {
+  what: 'project' | 'settings'
+  file: string
+}
+
 export interface ImportReport {
   scenes: number
   text: number
